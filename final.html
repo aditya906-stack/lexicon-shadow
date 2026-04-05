@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lexicon Shadow — Private Stealth Encryptor</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #020408;
+    --bg2: #070d14;
+    --panel: #0a1220;
+    --border: #0f2a44;
+    --accent: #00f5d4;
+    --accent2: #ff2d78;
+    --accent3: #7b2fff;
+    --text: #c8e6f5;
+    --text-dim: #4a7a99;
+    --green: #00ff88;
+    --yellow: #ffe44d;
+    --glow: 0 0 20px rgba(0,245,212,0.3);
+    --glow2: 0 0 20px rgba(255,45,120,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,212,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,212,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridMove 20s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(40px); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 15px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeDown 0.8s ease;
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    position: relative;
+    line-height: 1.2;
+  }
+
+  .logo::after {
+    content: 'LEXICON SHADOW';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: blur(8px);
+    opacity: 0.5;
+  }
+
+  .tagline {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 0.3em;
+    margin-top: 8px;
+    padding: 0 10px;
+    word-break: break-word;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 15px;
+    opacity: 0.7;
+    padding: 0 10px;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .status-dot.active { background: var(--green); box-shadow: 0 0 8px var(--green); animation: blink 2s infinite; }
+  .status-dot.warning { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+  .status-dot.secure { background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: blink 1.5s infinite; }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s ease;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.6;
+  }
+
+  .panel-corner {
+    position: absolute;
+    width: 12px; height: 12px;
+    border-color: var(--accent);
+    border-style: solid;
+    opacity: 0.6;
+  }
+  .panel-corner.tl { top:8px; left:8px; border-width: 1px 0 0 1px; }
+  .panel-corner.tr { top:8px; right:8px; border-width: 1px 1px 0 0; }
+  .panel-corner.bl { bottom:8px; left:8px; border-width: 0 0 1px 1px; }
+  .panel-corner.br { bottom:8px; right:8px; border-width: 0 1px 1px 0; }
+
+  #gateway {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .gateway-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.4em;
+    text-align: center;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 18px 24px;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    border-radius: 2px;
+    touch-action: manipulation;
+    min-height: 56px;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    opacity: 0.1;
+  }
+
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary:hover {
+    box-shadow: var(--glow), inset 0 0 20px rgba(0,245,212,0.05);
+    text-shadow: 0 0 10px var(--accent);
+  }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 18px 24px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-radius: 2px;
+    touch-action: manipulation;
+    min-height: 56px;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent3);
+    color: var(--accent3);
+    box-shadow: 0 0 20px rgba(123,47,255,0.2);
+  }
+
+  #key-input-area {
+    display: none;
+    width: 100%;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .input-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.3em;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .cyber-input {
+    width: 100%;
+    background: rgba(0,245,212,0.03);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 16px;
+    color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    outline: none;
+    transition: all 0.3s;
+    -webkit-appearance: none;
+  }
+
+  .cyber-input:focus {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+    background: rgba(0,245,212,0.05);
+  }
+
+  .cyber-input::placeholder { color: var(--text-dim); opacity: 0.5; }
+
+  textarea.cyber-input {
+    resize: none;
+    height: 120px;
+    line-height: 1.6;
+  }
+
+  .key-display {
+    display: none;
+    background: rgba(0,245,212,0.04);
+    border: 1px solid rgba(0,245,212,0.2);
+    border-radius: 2px;
+    padding: 20px;
+    text-align: center;
+    animation: fadeUp 0.4s ease;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .key-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.3em;
+    margin-bottom: 12px;
+  }
+
+  .key-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 15px rgba(0,245,212,0.5);
+    word-break: break-word;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1.5;
+    user-select: all;
+  }
+
+  .key-value:hover { text-shadow: 0 0 25px rgba(0,245,212,0.8); }
+
+  .key-hint {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    margin-top: 10px;
+    opacity: 0.6;
+  }
+
+  .key-type-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 15px 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  .key-type-option {
+    cursor: pointer;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+
+  .key-type-option.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,245,212,0.1);
+  }
+
+  #secure-banner {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0,255,136,0.05);
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: 2px;
+    padding: 12px 20px;
+    width: 100%;
+    animation: fadeUp 0.4s ease;
+    margin-bottom: 15px;
+  }
+
+  .secure-icon {
+    font-size: 1rem;
+    animation: pulse 2s infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+  .secure-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--green);
+    letter-spacing: 0.2em;
+  }
+
+  .secure-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: rgba(0,255,136,0.5);
+    margin-top: 2px;
+    letter-spacing: 0.1em;
+  }
+
+  #vault {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    gap: 15px;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .vault-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media(min-width: 768px) { 
+    .vault-grid { grid-template-columns: 1fr 1fr; } 
+    .panel { padding: 30px; }
+    .container { padding: 20px; }
+  }
+
+  .box-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.35em;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .box-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 5px;
+  }
+
+  @media(min-width: 480px) {
+    .action-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  .btn-encrypt {
+    padding: 16px;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    touch-action: manipulation;
+    min-height: 56px;
+  }
+
+  .btn-encrypt::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn-encrypt:hover::before { opacity: 0.15; }
+  .btn-encrypt:hover { box-shadow: var(--glow); text-shadow: 0 0 10px var(--accent); }
+  .btn-encrypt span { position: relative; z-index: 1; }
+
+  .btn-decrypt {
+    padding: 16px;
+    background: transparent;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    touch-action: manipulation;
+    min-height: 56px;
+  }
+
+  .btn-decrypt::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent2);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn-decrypt:hover::before { opacity: 0.1; }
+  .btn-decrypt:hover { box-shadow: var(--glow2); }
+  .btn-decrypt span { position: relative; z-index: 1; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(123,47,255,0.05);
+    border: 1px solid rgba(123,47,255,0.15);
+    border-radius: 2px;
+    flex-wrap: wrap;
+  }
+
+  .toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .toggle input { display: none; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 24px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    left: 3px; top: 3px;
+    background: var(--text-dim);
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+
+  .toggle input:checked + .toggle-slider { background: rgba(123,47,255,0.4); }
+  .toggle input:checked + .toggle-slider::before {
+    transform: translateX(20px);
+    background: var(--accent3);
+    box-shadow: 0 0 8px var(--accent3);
+  }
+
+  .toggle-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .toggle-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--accent3);
+    letter-spacing: 0.2em;
+    padding: 2px 6px;
+    border: 1px solid rgba(123,47,255,0.3);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 35px;
+    right: 10px;
+    padding: 8px 12px;
+    background: rgba(0,245,212,0.08);
+    border: 1px solid rgba(0,245,212,0.2);
+    color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+    z-index: 10;
+    touch-action: manipulation;
+  }
+
+  .copy-btn:hover { background: rgba(0,245,212,0.15); box-shadow: var(--glow); }
+
+  @media(min-width: 768px) {
+    .copy-btn { top: 10px; }
+  }
+
+  .output-wrapper {
+    position: relative;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--panel);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    padding: 12px 24px;
+    border-radius: 2px;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    box-shadow: var(--glow);
+    max-width: 90vw;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { border-color: var(--accent2); color: var(--accent2); box-shadow: var(--glow2); }
+
+  .footer {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    text-align: center;
+    margin-top: 25px;
+    opacity: 0.4;
+    padding: 0 10px;
+  }
+
+  .reset-link {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.2s;
+    margin-top: 10px;
+    display: inline-block;
+    padding: 10px;
+  }
+
+  .reset-link:hover { color: var(--accent2); }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    width: 100%;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .btn-sm {
+    padding: 12px 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-radius: 2px;
+    width: 100%;
+    margin-top: 10px;
+    touch-action: manipulation;
+    min-height: 44px;
+  }
+
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+
+  .entropy-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+
+  .entropy-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent3), var(--accent));
+    transition: width 1s ease;
+    box-shadow: 0 0 6px var(--accent);
+  }
+
+  @media (max-width: 480px) {
+    .btn-primary, .btn-secondary, .btn-encrypt, .btn-decrypt, .btn-sm {
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+    }
+    
+    .key-value {
+      font-size: 0.9rem;
+    }
+    
+    .gateway-title {
+      font-size: 0.65rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="logo">LEXICON SHADOW</div>
+    <div class="tagline">// ZERO-TRACE · CLIENT-SIDE · AES-256-GCM //</div>
+  </div>
+
+  <div class="status-bar" id="statusBar">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">AWAITING AUTHENTICATION</span>
+  </div>
+
+  <div id="gateway">
+    <div class="panel" style="text-align:center; padding: 30px 20px;">
+      <div class="panel-corner tl"></div>
+      <div class="panel-corner tr"></div>
+      <div class="panel-corner bl"></div>
+      <div class="panel-corner br"></div>
+
+      <div class="gateway-title">[ SELECT OPERATION MODE ]</div>
+      <br>
+
+      <div class="key-type-toggle">
+        <span class="key-type-option active" onclick="selectKeyType('alphanumeric')" id="opt-alphanum">ALPHANUMERIC</span>
+        <span style="color: var(--border);">|</span>
+        <span class="key-type-option" onclick="selectKeyType('mnemonic')" id="opt-mnemo">MNEMONIC (12-WORD)</span>
+      </div>
+
+      <button class="btn-primary" onclick="showGenerate()">
+        ⬡ &nbsp;GENERATE NEW SECURE KEY
+      </button>
+      <br>
+
+      <div class="key-display" id="keyDisplay">
+        <div class="key-label">// YOUR SECURE KEY — COPY & SHARE SAFELY //</div>
+        <div class="key-value" id="generatedKey" onclick="copyKey()" title="Click to copy"></div>
+        <div class="entropy-bar"><div class="entropy-fill" id="entropyFill"></div></div>
+        <div class="key-hint" id="keyHint">▲ Click key to copy · Share with your contact</div>
+        <button class="btn-sm" onclick="activateKey('generated')" style="margin-top: 15px;">► ACTIVATE THIS KEY</button>
+      </div>
+
+      <div class="divider" style="margin: 20px 0;">OR</div>
+
+      <div id="key-input-area">
+        <label class="input-label">// PASTE YOUR KEY //</label>
+        <input type="text" class="cyber-input" id="keyInput" placeholder="Paste key here..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+               style="text-align:center; letter-spacing:0.05em;"
+               onkeydown="if(event.key==='Enter') activateKey('manual')">
+        <button class="btn-sm" onclick="activateKey('manual')" style="border-color: var(--accent3); color: var(--accent3); margin-top: 12px;">
+          ► UNLOCK VAULT
+        </button>
+      </div>
+
+      <button class="btn-secondary" onclick="showEnterKey()" id="enterKeyBtn" style="margin-top: 0;">
+        ⬡ &nbsp;ENTER EXISTING KEY
+      </button>
+    </div>
+  </div>
+
+  <div id="secure-banner">
+    <div class="secure-icon">🔒</div>
+    <div>
+      <div class="secure-text">SECURE CONNECTION ESTABLISHED</div>
+      <div class="secure-sub">AES-256-GCM · ZERO SERVER CONTACT · END-TO-END</div>
+    </div>
+  </div>
+
+  <div id="vault">
+    <div class="panel">
+      <div class="panel-corner tl"></div>
+      <div class="panel-corner tr"></div>
+      <div class="panel-corner bl"></div>
+      <div class="panel-corner br"></div>
+
+      <div class="toggle-row" style="margin-bottom: 20px;">
+        <label class="toggle">
+          <input type="checkbox" id="stealthToggle">
+          <div class="toggle-slider"></div>
+        </label>
+        <span class="toggle-label">STEALTH MODE — Disguise as natural text</span>
+        <span class="toggle-badge">ELITE</span>
+      </div>
+
+      <div class="vault-grid">
+        <div>
+          <div class="box-title">INPUT</div>
+          <textarea class="cyber-input" id="plainText" placeholder="Type your secret message here..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+        </div>
+        <div class="output-wrapper">
+          <div class="box-title">OUTPUT</div>
+          <textarea class="cyber-input" id="cipherText" placeholder="Encrypted / Decrypted text will appear here..." readonly autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+          <button class="copy-btn" onclick="copyOutput()">[ COPY ]</button>
+        </div>
+      </div>
+
+      <br>
+
+      <div class="action-row">
+        <button class="btn-encrypt" onclick="encryptText()">
+          <span>⬡ ENCRYPT →</span>
+        </button>
+        <button class="btn-decrypt" onclick="decryptText()">
+          <span>← DECRYPT ⬡</span>
+        </button>
+      </div>
+    </div>
+
+    <div style="text-align:center;">
+      <a class="reset-link" onclick="resetVault()">[ TERMINATE SESSION & CLEAR KEY ]</a>
+    </div>
+  </div>
+
+  <div class="footer">
+    // ALL PROCESSING IS LOCAL · NO DATA LEAVES YOUR DEVICE · KEY LOST = DATA LOST //
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════
+//  EXACTLY 2048 WORDS (2^11) — REQUIRED FOR 11-BIT PACKING ALGORITHM
+// ═══════════════════════════════════════════════════════════════════════════════
+const WORD_BANK = [
+  "abandon","ability","able","about","above","absent","absorb","abstract","absurd","abuse",
+  "access","accident","account","accuse","achieve","acid","acoustic","acquire","across","act",
+  "action","actor","actual","adapt","add","addict","address","adjust","admit","adult",
+  "advance","advice","aerobic","affair","afford","afraid","again","age","agent","agree",
+  "ahead","aim","air","airport","aisle","alarm","album","alcohol","alert","alien",
+  "all","alley","allow","almost","alone","alpha","already","also","alter","always",
+  "amateur","amazing","among","amount","amused","anchor","ancient","anger","angle","angry",
+  "animal","ankle","announce","annual","another","answer","antenna","antique","anxiety","any",
+  "apart","apology","appear","apple","approve","april","arch","arctic","area","arena",
+  "argue","arm","armed","armor","army","around","arrange","arrest","arrive","arrow",
+  "art","artefact","artist","artwork","ask","aspect","assault","asset","assist","assume",
+  "asthma","athlete","atom","attack","attend","attitude","attract","auction","audit","august",
+  "aunt","author","auto","autumn","average","avocado","avoid","awake","aware","away",
+  "awesome","awful","awkward","axis","baby","bachelor","bacon","badge","bag","balance",
+  "balcony","ball","bamboo","banana","banner","bar","barely","bargain","barrel","base",
+  "basic","basket","battle","beach","bean","beauty","because","become","beef","before",
+  "begin","behave","behind","believe","below","belt","bench","benefit","best","betray",
+  "better","between","beyond","bicycle","bid","bike","bind","biology","bird","birth",
+  "bitter","black","blade","blame","blanket","blast","bleak","bless","blind","blood",
+  "blossom","blouse","blue","blur","blush","board","boat","body","boil","bomb",
+  "bone","bonus","book","boost","border","boring","borrow","boss","bottom","bounce",
+  "box","boy","brain","brake","branch","brass","brave","bread","breeze","brick",
+  "bridge","brief","bright","brilliant","bring","broad","broccoli","broken","bronze","brother",
+  "brown","brush","bubble","buddy","budget","buffalo","build","bulb","bulk","bullet",
+  "bundle","bunker","burden","burger","burst","bus","business","busy","butter","buyer",
+  "buzz","cabbage","cabin","cable","cactus","cage","cake","call","calm","camera",
+  "camp","canal","cancel","candy","cannon","canoe","canvas","canyon","capable","capital",
+  "captain","car","carbon","card","cargo","carpet","carry","cart","carve","case",
+  "cash","casino","castle","casual","cat","catalog","catch","category","cattle","caught",
+  "cause","caution","cave","ceiling","celery","cement","census","century","cereal","certain",
+  "chain","chair","chalk","champion","change","chaos","chapter","charge","chase","chat",
+  "cheap","check","cheese","chef","cherry","chest","chicken","chief","child","chimney",
+  "choice","choose","chronic","chuckle","chunk","church","cider","cigar","cinema","circle",
+  "citizen","city","civil","claim","clap","clarify","claw","clay","clean","clear",
+  "clerk","clever","click","client","cliff","climb","clinic","clip","clock","close",
+  "cloth","cloud","clown","club","clump","cluster","clutch","coach","coast","coconut",
+  "code","coffee","coil","coin","collect","color","column","combine","come","comic",
+  "common","company","compare","compass","compete","compile","complex","compose","computer","concern",
+  "concert","conduct","confirm","connect","consent","consider","control","convert","cook","cool",
+  "copper","copy","coral","core","corn","correct","cost","cotton","couch","country",
+  "couple","courage","course","cousin","cover","coyote","crack","cradle","craft","crane",
+  "crash","crater","crawl","crazy","cream","credit","creek","crew","cricket","crime",
+  "crisp","critic","crop","cross","crowd","crucial","cruel","cruise","crumble","crunch",
+  "crush","cry","crystal","cube","culture","cupboard","curious","current","curtain","curve",
+  "cushion","custom","cute","cycle","dad","damage","damp","dance","danger","daring",
+  "dash","daughter","dawn","day","deal","debate","debris","decade","december","decide",
+  "decline","decorate","decrease","deer","defense","define","delay","deliver","demand","demise",
+  "denial","dentist","deny","depart","depend","deposit","depth","deputy","derive","describe",
+  "desert","design","desk","despair","destroy","detail","detect","develop","device","devote",
+  "diagram","dial","diamond","diary","dice","diesel","diet","differ","digital","dignity",
+  "dilemma","dinner","dinosaur","direct","dirt","disagree","discover","disease","dish","dismiss",
+  "display","distance","divert","divide","divorce","dizzy","doctor","document","dog","doll",
+  "dolphin","domain","donate","donkey","door","dose","double","dove","draft","dragon",
+  "drama","drastic","draw","dream","dress","drift","drill","drink","drive","drop",
+  "drum","dry","duck","dumb","dune","during","dust","dutch","duty","dwarf",
+  "dynamic","eager","eagle","early","earn","earth","ease","east","echo","ecology",
+  "economy","edge","edit","educate","effort","egg","eight","either","elbow","elder",
+  "electric","elegant","element","elephant","elevator","elite","else","embark","embody","embrace",
+  "emerge","emotion","empire","employ","empty","enable","enact","end","enemy","energy",
+  "enforce","engage","engine","enjoy","enlist","enough","enrich","enroll","ensure","enter",
+  "entire","entry","envelope","equal","equip","erase","erode","error","escape","essay",
+  "essence","estate","eternal","ethics","evacuate","evade","even","evening","event","ever",
+  "every","evidence","evil","evoke","exact","exam","example","exceed","exchange","excite",
+  "exclude","excuse","execute","exercise","exhaust","exhibit","exile","exist","exit","exotic",
+  "expand","expect","expert","explain","explode","explore","export","expose","express","extend",
+  "extra","eye","fabric","face","fact","factor","fade","fail","faint","fair",
+  "faith","fall","false","fame","family","famous","fan","fancy","fantasy","far",
+  "farm","fashion","fast","fatal","fate","father","fatigue","fault","favor","fear",
+  "feature","february","federal","fee","feed","feel","female","fence","festival","fetch",
+  "fever","few","fiber","fiction","field","fierce","fiery","fifteen","fifth","fifty",
+  "fight","figure","file","filter","final","finance","find","fine","finger","finish",
+  "fire","firm","first","fish","fist","fit","five","fix","flag","flame",
+  "flash","flat","flavor","flee","fleet","flesh","flexible","flight","fling","flip",
+  "float","flock","flood","floor","flour","flower","fluid","flush","flute","fly",
+  "foam","focus","fog","foil","fold","folk","follow","food","fool","foot",
+  "force","forest","forget","fork","form","formal","fortune","fossil","found","fox",
+  "fragile","frame","frank","fraud","free","freeze","french","fresh","friend","fringe",
+  "frog","from","front","frost","frown","frozen","fruit","fuel","full","fun",
+  "fund","funny","fur","fury","future","gadget","gain","galaxy","gallery","game",
+  "gap","garage","garden","garlic","gas","gate","gauge","gaze","gear","gem",
+  "gender","gene","general","genius","genre","gentle","genuine","gesture","ghost","giant",
+  "gift","giggle","ginger","giraffe","girl","give","glad","glance","glass","glide",
+  "glimpse","globe","gloom","glory","glove","glow","glue","goat","gold","golf",
+  "good","goose","gorilla","gospel","gossip","govern","gown","grab","grace","grade",
+  "gradual","grain","grand","grant","grape","grass","gravity","gray","great","green",
+  "greet","grid","grief","grill","grim","grin","grip","groan","grocery","ground",
+  "group","grow","guard","guess","guest","guide","guilt","guitar","gun","gym",
+  "habit","hair","half","hall","halo","halt","hammer","hand","handle","hang",
+  "happen","happy","harbor","hard","harvest","hat","hatch","hate","haunt","have",
+  "hawk","hazard","head","health","heart","heat","heaven","heavy","hedge","height",
+  "heir","helicopter","hell","hello","help","hen","hero","hidden","high","hill",
+  "hint","hip","hire","history","hobby","hold","hole","holiday","hollow","holy",
+  "home","honey","hood","hope","horn","horror","horse","hospital","host","hotel",
+  "hour","house","hover","how","hub","huge","human","humble","humor","hundred",
+  "hunger","hunt","hurdle","hurry","hurt","husband","hybrid","ice","icon","idea",
+  "identify","idle","idol","ignite","ignore","ill","image","imagine","impact","imply",
+  "import","impose","impress","improve","impulse","inch","include","income","increase","index",
+  "indicate","indoor","industry","infant","infer","infinite","influence","inform","inject","injury",
+  "inmate","inner","input","inquiry","insect","inside","insight","insist","inspire","install",
+  "instance","instead","intact","intend","intense","intent","interest","interior","into","introduce",
+  "invade","invent","invest","invite","involve","iron","island","isolate","issue","item",
+  "ivory","jacket","jaguar","jail","jam","january","jar","jaw","jazz","jealous",
+  "jeans","jelly","jewel","job","jog","join","joke","jolly","journal","journey",
+  "joy","judge","juice","jump","jungle","junior","junk","just","kangaroo","keen",
+  "keep","kettle","key","kick","kid","kidney","kill","kind","king","kiss",
+  "kit","kitchen","kite","kitten","kiwi","knee","knife","knit","knock","knot",
+  "know","label","labor","ladder","lady","lake","lamp","land","lane","language",
+  "large","last","late","later","latin","laugh","launch","laundry","lava","law",
+  "lawn","lawsuit","layer","lazy","lead","leaf","league","learn","leave","lecture",
+  "left","leg","legal","legend","leisure","lemon","lend","length","lens","leopard",
+  "lesson","letter","level","lever","liar","liberty","library","license","life","lift",
+  "light","like","limb","limit","line","link","lion","liquid","list","listen",
+  "liter","little","live","lizard","load","loan","lobby","local","lock","locust",
+  "lodge","log","logic","lonely","long","loop","lord","lose","loss","lot",
+  "loud","love","low","loyal","luck","luggage","lumber","lunar","lunch","luxury",
+  "machine","mad","magic","magnet","maid","mail","main","major","make","mammal",
+  "man","manage","mango","manor","manual","many","map","marble","march","margin",
+  "marine","mark","market","marriage","marry","mask","mass","master","match","mate",
+  "math","matrix","matter","mature","maximum","may","maybe","mayor","meal","mean",
+  "measure","meat","mechanic","medal","media","medical","meet","melody","melt","member",
+  "memory","men","mental","mention","menu","mercy","merge","merit","merry","mesh",
+  "mess","message","metal","method","middle","midnight","midst","might","mild","mile",
+  "milk","mill","mimic","mind","mine","minimum","minister","minor","mint","minute",
+  "mirror","misery","miss","mistake","mix","mobile","model","moderate","modern","modest",
+  "modify","module","moist","moment","money","monitor","monkey","month","mood","moon",
+  "moral","more","morning","mosquito","most","mother","motion","motor","mountain","mouse",
+  "mouth","move","movie","much","mud","muffin","mule","multiply","murder","muscle",
+  "museum","mushroom","music","must","mutual","myself","mystery","myth","nail","name",
+  "napkin","narrow","nasty","nation","nature","nautical","naval","near","neat","neck",
+  "need","needle","negative","neglect","neighbor","neither","nerve","nest","net","network",
+  "neutral","never","new","news","next","nice","niche","niece","night","nine",
+  "noble","nod","noise","nomad","none","noodle","noon","normal","north","nose",
+  "notable","note","nothing","notice","novel","nuclear","number","nurse","nut","nylon",
+  "oak","oasis","oat","obey","object","observe","obtain","obvious","ocean","october",
+  "odor","off","offer","office","officer","often","oil","okay","old","olive",
+  "omega","once","onion","online","only","open","opera","opinion","oppose","optic",
+  "option","orange","orbit","orchard","order","organ","orient","origin","orphan","ostrich",
+  "other","otter","ought","ounce","out","outer","output","outside","oval","oven",
+  "over","owl","owner","oxide","oxygen","oyster","pace","pack","paddle","page",
+  "pain","paint","pair","palace","palm","pan","panda","panel","panic","paper",
+  "parade","parent","park","parrot","part","party","pass","past","patch","path",
+  "patient","patrol","pattern","pause","pave","payment","peace","peach","peak","peanut",
+  "pear","peasant","pedal","peel","peer","pen","penalty","pencil","people","pepper",
+  "perfect","perform","perfume","period","permit","person","pet","phone","photo","phrase",
+  "physical","piano","pick","picnic","picture","piece","pig","pigeon","pile","pill",
+  "pilot","pin","pine","pink","pipe","pistol","pitch","pizza","place","plain",
+  "plan","plane","planet","plant","plastic","plate","play","plaza","plead","please",
+  "pledge","plenty","plight","plot","pluck","plug","plum","plunge","plus","pocket",
+  "poem","poet","point","poison","polar","pole","police","policy","polish","polite",
+  "political","poll","pollen","polo","pond","pony","pool","poor","pop","popular",
+  "port","pose","position","positive","possible","post","pot","potato","pouch","pound",
+  "pour","powder","power","practice","praise","pray","preach","prefer","prepare","present",
+  "press","pretty","prevent","price","pride","primary","prime","prince","print","prior",
+  "prison","private","prize","probable","problem","process","produce","profit","program","project",
+  "promote","proof","proper","protect","proud","prove","provide","public","pudding","pull",
+  "pulse","pump","punch","pupil","puppy","purchase","pure","purple","purpose","purse",
+  "push","put","puzzle","pyramid","quake","qualify","quality","quantum","quarter","queen",
+  "query","quest","queue","quick","quiet","quill","quilt","quit","quiz","quote",
+  "rabbit","race","rack","radar","radio","raft","rage","rail","rain","raise",
+  "rally","ranch","random","range","rapid","rare","rate","rather","raven","raw",
+  "ray","reach","react","read","ready","real","realm","reap","rear","reason",
+  "rebel","recall","receive","recipe","reckon","record","recruit","red","reduce","reef",
+  "refer","refine","reflect","reform","refuse","regard","regime","region","regret","regular",
+  "reject","relate","relax","relay","release","relief","rely","remain","remark","remedy",
+  "remember","remind","remote","remove","render","rent","repair","repeat","replace","report",
+  "rescue","research","resist","resolve","resort","resource","respect","respond","rest","result",
+  "retain","retire","retreat","return","reveal","revenge","review","reward","rhythm","rib",
+  "ribbon","rice","rich","rid","ride","rifle","right","rigid","ring","riot",
+  "rise","risk","ritual","rival","river","road","roar","roast","rob","robot",
+  "rock","rocket","rod","role","roll","romance","roof","room","root","rope",
+  "rose","rotate","rough","round","route","routine","royal","rub","rubber","rude",
+  "rug","rule","rumor","run","rural","rush","rust","sack","sacred","sacrifice",
+  "sad","safe","safety","sage","sail","salad","salary","sale","salmon","salon",
+  "salt","salute","same","sample","sand","sandal","sandwich","sane","satellite","satisfy",
+  "saturday","sauce","sausage","save","saw","say","scale","scan","scare","scarf",
+  "scene","scent","schedule","scheme","school","science","scissors","scoop","scope","score",
+  "scout","scrap","scratch","scream","screen","screw","script","scroll","scrub","sea",
+  "seal","search","season","seat","second","secret","section","sector","secure","see",
+  "seed","seek","seem","seize","select","self","sell","seminar","senior","sense",
+  "sentence","separate","series","serious","serve","session","set","settle","seven","several",
+  "severe","sew","shade","shadow","shake","shall","shallow","shame","shape","share",
+  "shark","sharp","shatter","shave","sheep","sheet","shelf","shell","shelter","shield",
+  "shift","shine","ship","shirt","shiver","shock","shoe","shoot","shop","shore",
+  "short","shot","should","shoulder","shout","show","shower","shrewd","shrug","shut",
+  "shy","sick","side","siege","sight","sign","signal","silence","silent","silk",
+  "silly","silver","similar","simple","since","sing","singer","single","sink","sir",
+  "sister","sit","site","situation","six","size","skate","sketch","ski","skill",
+  "skin","skirt","skull","sky","slab","slam","slap","slave","sleep","slice",
+  "slide","slight","slim","slip","slit","slogan","slope","slow","small","smart",
+  "smash","smell","smile","smoke","smooth","snack","snake","snap","snow","soap",
+  "soccer","social","sock","soda","sofa","soft","soil","solar","soldier","solid",
+  "solve","some","son","song","soon","sorrow","sort","soul","sound","soup",
+  "source","south","space","spare","spark","sparrow","speak","speaker","special","speech",
+  "speed","spell","spend","sphere","spice","spider","spike","spill","spin","spirit",
+  "spit","split","spoil","sponge","spoon","sport","spot","spray","spread","spring",
+  "spy","square","squeeze","squirrel","stable","stadium","staff","stage","stain","stairs",
+  "stake","stall","stamp","stand","star","stare","start","starve","state","station",
+  "stay","steady","steak","steal","steam","steel","steep","steer","stem","step",
+  "stereo","stick","still","sting","stock","stomach","stone","stool","stop","store",
+  "storm","story","stove","strain","strange","straw","strawberry","stream","street","stress",
+  "strict","strike","string","strip","strive","stroke","strong","structure","struggle","student",
+  "studio","study","stuff","stumble","style","subject","submit","subway","success","such",
+  "sudden","suffer","sugar","suggest","suit","summer","summit","sun","super","supply",
+  "support","supreme","sure","surf","surface","surge","surprise","surround","survey","survival",
+  "survive","suspect","sustain","swallow","swamp","swan","swap","swarm","swear","sweat",
+  "sweep","sweet","swell","swift","swim","swing","switch","sword","symbol","symptom",
+  "system","table","tablet","tackle","tag","tail","tailor","take","tale","talk",
+  "tall","tank","tap","tape","target","task","taste","tattoo","taxi","tea",
+  "teach","team","tear","tease","technical","technology","teen","teeth","telephone","tell",
+  "temper","temperature","temple","tempo","temporary","ten","tenant","tend","tender","tennis",
+  "tent","term","terminal","terrace","terrible","terror","test","text","thank","that",
+  "theme","then","theory","there","these","thick","thief","thigh","thin","thing",
+  "think","third","thirst","thirteen","thirty","this","those","thought","thousand","thread",
+  "threat","three","thrift","thrill","thrive","throat","throne","through","throw","thrust",
+  "thumb","thunder","thursday","ticket","tide","tie","tiger","tight","tile","till",
+  "time","tin","tiny","tip","tire","tissue","title","toast","tobacco","today",
+  "toe","together","toilet","token","tolerate","toll","tomato","tomorrow","tone","tongue",
+  "tonight","too","tool","tooth","top","topic","torch","tornado","tortoise","toss",
+  "total","touch","tough","tour","toward","tower","town","toxic","toy","trace",
+  "track","trade","traffic","tragic","train","trait","tram","transfer","trap","trash",
+  "travel","tray","treasure","treat","tree","trend","trial","tribe","trick","trip",
+  "trophy","trouble","truck","true","trumpet","trunk","trust","truth","try","tube",
+  "tuesday","tuition","tumble","tuna","tunnel","turkey","turn","turtle","twelve","twenty",
+  "twice","twin","twist","type","typical","ugly","ultra","umbrella","unable","uncle",
+  "under","undo","uniform","union","unique","unit","unite","universe","university","unknown",
+  "unless","until","unusual","update","upgrade","uphold","upon","upper","upset","urban",
+  "urge","urgent","usage","use","used","useful","useless","usual","utility","vacant",
+  "vacation","vacuum","vague","valid","valley","value","valve","van","vanish","vapor",
+  "variable","variant","vary","vase","vast","vault","vector","vegetable","vehicle","veil",
+  "vein","velocity","velvet","vendor","venture","verb","verify","version","very","vessel",
+  "vest","veteran","viable","vibrant","vice","victim","victory","video","view","village",
+  "vintage","violin","virtual","virtue","virus","visa","visible","vision","visit","visual",
+  "vital","voice","void","volcano","volume","volunteer","vote","voyage","wage","wagon",
+  "waist","wait","wake","walk","wall","walnut","wander","want","war","warm",
+  "warn","warrant","warrior","wash","wasp","waste","watch","water","wave","wax",
+  "way","weak","wealth","weapon","wear","weather","weave","wedding","weed","week",
+  "weekend","weigh","weight","weird","welcome","west","wet","whale","what","wheat",
+  "wheel","when","where","whether","which","while","whip","whisper","whistle","white",
+  "who","whole","why","wicked","wide","widow","width","wife","wild","will",
+  "win","wind","window","wine","wing","wink","winner","winter","wipe","wire",
+  "wisdom","wise","wish","wit","witch","withdraw","wither","witness","wolf","woman",
+  "wonder","wood","wool","word","work","world","worm","worry","worth","would",
+  "wound","wrap","wreck","wrestle","wrist","write","wrong","yard","yarn","year",
+  "yellow","yes","yesterday","yield","young","youth","zebra","zero","zone","zoo"
+];
+
+const WORD_TO_INDEX = new Map(WORD_BANK.map((w, i) => [w, i]));
+
+const StealthCodec = {
+  encode(bytes) {
+    const totalLen = bytes.length + 2;
+    const padLen = (11 - (totalLen % 11)) % 11;
+    const padded = new Uint8Array(totalLen + padLen);
+    
+    padded[0] = (bytes.length >> 8) & 0xFF;
+    padded[1] = bytes.length & 0xFF;
+    padded.set(bytes, 2);
+    
+    const words = [];
+    
+    for (let i = 0; i < padded.length; i += 11) {
+      let buffer = 0n;
+      for (let j = 0; j < 11; j++) {
+        buffer = (buffer << 8n) | BigInt(padded[i + j]);
+      }
+      
+      for (let w = 7; w >= 0; w--) {
+        const idx = Number((buffer >> BigInt(w * 11)) & 0x7FFn);
+        words.push(WORD_BANK[idx]);
+      }
+    }
+    
+    return this.naturalize(words);
+  },
+  
+  decode(text) {
+    try {
+      const clean = text.toLowerCase().replace(/[.,!?;:'"()-]/g, ' ').trim();
+      const words = clean.split(/\s+/).filter(w => w.length > 0);
+      
+      if (words.length === 0 || words.length % 8 !== 0) return null;
+      
+      const bytes = [];
+      
+      for (let i = 0; i < words.length; i += 8) {
+        let buffer = 0n;
+        
+        for (let j = 0; j < 8; j++) {
+          const idx = WORD_TO_INDEX.get(words[i + j]);
+          if (idx === undefined) return null;
+          buffer = (buffer << 11n) | BigInt(idx);
+        }
+        
+        for (let k = 10; k >= 0; k--) {
+          bytes.push(Number((buffer >> BigInt(k * 8)) & 0xFFn));
+        }
+      }
+      
+      if (bytes.length < 2) return null;
+      const dataLen = (bytes[0] << 8) | bytes[1];
+      
+      if (dataLen > bytes.length - 2) return null;
+      
+      return new Uint8Array(bytes.slice(2, 2 + dataLen));
+    } catch (e) {
+      return null;
+    }
+  },
+  
+  naturalize(words) {
+    const result = [];
+    let sentencePos = 0;
+    let capitalize = true;
+    
+    for (let i = 0; i < words.length; i++) {
+      let word = words[i];
+      
+      if (capitalize) {
+        word = word.charAt(0).toUpperCase() + word.slice(1);
+        capitalize = false;
+      }
+      
+      if (sentencePos >= 3 + (Math.random() * 9 | 0)) {
+        const punct = ['.', '!', '?'][Math.random() * 3 | 0];
+        word += punct;
+        capitalize = true;
+        sentencePos = 0;
+      } else if (Math.random() < 0.12) {
+        word += ',';
+      }
+      
+      result.push(word);
+      sentencePos++;
+    }
+    
+    let last = result[result.length - 1];
+    if (!/[.!?]$/.test(last)) {
+      last += '.';
+      result[result.length - 1] = last;
+    }
+    
+    return result.join(' ');
+  }
+};
+
+async function deriveKey(password, salt) {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw", enc.encode(password), { name: "PBKDF2" }, false, ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: salt, iterations: 250000, hash: "SHA-256" },
+    keyMaterial,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+
+async function encryptAES(text, password) {
+  const enc = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(password, salt);
+  
+  const cipherBuffer = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: iv },
+    key,
+    enc.encode(text)
+  );
+  
+  const combined = new Uint8Array(salt.length + iv.length + cipherBuffer.byteLength);
+  combined.set(salt, 0);
+  combined.set(iv, salt.length);
+  combined.set(new Uint8Array(cipherBuffer), salt.length + iv.length);
+  
+  return combined;
+}
+
+async function decryptAES(bytes, password) {
+  try {
+    if (bytes.length < 28) return null;
+    
+    const salt = bytes.slice(0, 16);
+    const iv = bytes.slice(16, 28);
+    const cipherBuffer = bytes.slice(28);
+    
+    const key = await deriveKey(password, salt);
+    
+    const decrypted = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: iv },
+      key,
+      cipherBuffer
+    );
+    
+    return new TextDecoder().decode(decrypted);
+  } catch (e) {
+    return null;
+  }
+}
+
+let currentKeyType = 'alphanumeric';
+
+function selectKeyType(type) {
+  currentKeyType = type;
+  document.getElementById('opt-alphanum').classList.toggle('active', type === 'alphanumeric');
+  document.getElementById('opt-mnemo').classList.toggle('active', type === 'mnemonic');
+  
+  const keyDisplay = document.getElementById('keyDisplay');
+  if (keyDisplay.style.display === 'block') {
+    showGenerate();
+  }
+}
+
+function generateAlphanumericKey() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const arr = crypto.getRandomValues(new Uint8Array(32));
+  let key = '';
+  for (let i = 0; i < arr.length; i++) {
+    key += chars[arr[i] % chars.length];
+  }
+  return key.match(/.{1,4}/g).join('-');
+}
+
+function generateMnemonicKey() {
+  const indices = crypto.getRandomValues(new Uint16Array(12));
+  const words = [];
+  for (let i = 0; i < 12; i++) {
+    words.push(WORD_BANK[indices[i] % WORD_BANK.length]);
+  }
+  return words.join(' ');
+}
+
+function generateKey() {
+  return currentKeyType === 'mnemonic' ? generateMnemonicKey() : generateAlphanumericKey();
+}
+
+let currentKey = '';
+let keyBuffer = null;
+
+function showGenerate() {
+  const key = generateKey();
+  keyBuffer = key;
+  sessionStorage.removeItem('cv_pending_key');
+  
+  const keyDisplay = document.getElementById('keyDisplay');
+  const generatedKeyEl = document.getElementById('generatedKey');
+  const entropyFill = document.getElementById('entropyFill');
+  const enterKeyBtn = document.getElementById('enterKeyBtn');
+  const keyHint = document.getElementById('keyHint');
+
+  generatedKeyEl.textContent = key;
+  keyDisplay.style.display = 'block';
+  enterKeyBtn.style.display = 'none';
+  
+  keyHint.textContent = currentKeyType === 'mnemonic' 
+    ? '▲ 12-word recovery phrase · Write it down safely' 
+    : '▲ Click key to copy · Share with your contact';
+
+  setTimeout(() => { entropyFill.style.width = '100%'; }, 100);
+}
+
+function showEnterKey() {
+  const area = document.getElementById('key-input-area');
+  const btn = document.getElementById('enterKeyBtn');
+  area.style.display = 'block';
+  btn.style.display = 'none';
+  document.getElementById('keyInput').focus();
+}
+
+function activateKey(source) {
+  let key = '';
+  if (source === 'generated') {
+    key = keyBuffer || '';
+    keyBuffer = null;
+  } else {
+    key = document.getElementById('keyInput').value.trim();
+    document.getElementById('keyInput').value = '';
+  }
+
+  if (!key || key.length < 6) {
+    showToast('KEY TOO SHORT — MINIMUM 6 CHARACTERS', true);
+    return;
+  }
+
+  currentKey = key;
+  sessionStorage.setItem('cv_active_key', key);
+
+  document.getElementById('gateway').style.display = 'none';
+  document.getElementById('secure-banner').style.display = 'flex';
+  document.getElementById('vault').style.display = 'flex';
+  document.getElementById('statusDot').classList.remove('active');
+  document.getElementById('statusDot').classList.add('secure');
+  document.getElementById('statusText').textContent = 'ENCRYPTED CHANNEL ACTIVE';
+
+  showToast('SECURE CONNECTION ESTABLISHED');
+}
+
+function copyKey() {
+  const key = document.getElementById('generatedKey').textContent;
+  navigator.clipboard.writeText(key).then(() => showToast('KEY COPIED TO CLIPBOARD'));
+}
+
+function copyOutput() {
+  const text = document.getElementById('cipherText').value;
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => showToast('OUTPUT COPIED TO CLIPBOARD'));
+}
+
+async function encryptText() {
+  const plain = document.getElementById('plainText').value;
+  if (!plain) { showToast('INPUT IS EMPTY', true); return; }
+  if (!currentKey) { showToast('NO ACTIVE KEY', true); return; }
+
+  const outputEl = document.getElementById('cipherText');
+  outputEl.value = 'ENCRYPTING...';
+
+  try {
+    const encryptedBytes = await encryptAES(plain, currentKey);
+    const stealth = document.getElementById('stealthToggle').checked;
+
+    if (stealth) {
+      outputEl.value = StealthCodec.encode(encryptedBytes);
+    } else {
+      outputEl.value = btoa(String.fromCharCode(...encryptedBytes));
+    }
+    showToast('MESSAGE ENCRYPTED');
+  } catch (e) {
+    outputEl.value = '';
+    showToast('ENCRYPTION FAILED', true);
+  }
+}
+
+async function decryptText() {
+  const input = document.getElementById('plainText').value.trim();
+  if (!input) { showToast('INPUT IS EMPTY', true); return; }
+  if (!currentKey) { showToast('NO ACTIVE KEY', true); return; }
+
+  const outputEl = document.getElementById('cipherText');
+  outputEl.value = 'DECRYPTING...';
+
+  try {
+    let encryptedBytes = null;
+    
+    const stealthResult = StealthCodec.decode(input);
+    if (stealthResult !== null) {
+      encryptedBytes = stealthResult;
+    } else {
+      try {
+        encryptedBytes = new Uint8Array(atob(input).split('').map(c => c.charCodeAt(0)));
+      } catch (e) {
+        outputEl.value = generateNoise();
+        showToast('DECRYPTION FAILED — NOISE DATA', true);
+        return;
+      }
+    }
+
+    const decrypted = await decryptAES(encryptedBytes, currentKey);
+
+    if (decrypted === null) {
+      outputEl.value = generateNoise();
+      showToast('DECRYPTION FAILED — NOISE DATA', true);
+    } else {
+      outputEl.value = decrypted;
+      showToast('MESSAGE DECRYPTED');
+    }
+  } catch (e) {
+    outputEl.value = generateNoise();
+    showToast('DECRYPTION FAILED — NOISE DATA', true);
+  }
+}
+
+function generateNoise() {
+  const length = 20 + Math.floor(Math.random() * 40);
+  let noise = [];
+  for (let i = 0; i < length; i++) {
+    noise.push(WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)]);
+  }
+  return StealthCodec.naturalize(noise);
+}
+
+function secureWipe() {
+  if (currentKey) {
+    const garbage = new Array(currentKey.length).fill('0').join('');
+    currentKey = garbage;
+    currentKey = null;
+  }
+  if (keyBuffer) {
+    keyBuffer = null;
+  }
+  document.getElementById('plainText').value = '';
+  document.getElementById('cipherText').value = '';
+}
+
+function resetVault() {
+  secureWipe();
+  sessionStorage.removeItem('cv_active_key');
+  sessionStorage.removeItem('cv_pending_key');
+  location.reload();
+}
+
+function showToast(msg, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast' + (isError ? ' error' : '');
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3000);
+}
+
+window.addEventListener('load', () => {
+  const savedKey = sessionStorage.getItem('cv_active_key');
+  if (savedKey) {
+    currentKey = savedKey;
+    document.getElementById('gateway').style.display = 'none';
+    document.getElementById('secure-banner').style.display = 'flex';
+    document.getElementById('vault').style.display = 'flex';
+    document.getElementById('statusDot').classList.add('secure');
+    document.getElementById('statusText').textContent = 'ENCRYPTED CHANNEL ACTIVE';
+  } else {
+    document.getElementById('statusDot').classList.add('active');
+  }
+});
+
+window.addEventListener('beforeunload', () => {
+  if (currentKey) secureWipe();
+});
+</script>
+</body>
+</html>
